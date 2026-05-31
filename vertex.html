@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Restaurant</title>
+<meta name="description" content="Vertex — изысканная кухня в сердце города. Премиальный ресторан с уникальным меню.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --gold-dark: #8a6f3e;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --dark2: #1a1a1a;
+    --dark3: #242424;
+    --gray: #888;
+    --gray-light: #bbb;
+    --white: #fafaf8;
+    --cream: #f5f0e8;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Outfit', sans-serif;
+    --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+  /* UTILS */
+  .hidden { display: none !important; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ========== NAVBAR ========== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 0 4vw;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 72px;
+    transition: var(--transition);
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+    height: 60px;
+  }
+  .nav-logo {
+    height: 42px;
+    cursor: pointer;
+    transition: var(--transition);
+    filter: brightness(1);
+  }
+  .nav-logo:hover { filter: brightness(1.15); }
+  .nav-links {
+    display: flex; align-items: center; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--gray-light);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+  .nav-right {
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .lang-switcher {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .lang-btn {
+    background: none; border: none;
+    color: var(--gray);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 3px;
+    transition: var(--transition);
+  }
+  .lang-btn.active, .lang-btn:hover {
+    color: var(--gold);
+    background: rgba(201,169,110,0.1);
+  }
+  .lang-sep { color: rgba(201,169,110,0.3); font-size: 11px; }
+
+  /* HAMBURGER */
+  .hamburger {
+    display: none;
+    flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 4px;
+    background: none; border: none;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 1px;
+    background: var(--gold);
+    transition: var(--transition);
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed; top: 60px; left: 0; right: 0; bottom: 0;
+    background: rgba(10,10,10,0.98);
+    backdrop-filter: blur(30px);
+    z-index: 999;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 2.5rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    color: var(--white);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* ========== HERO ========== */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 600px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 80%, rgba(201,169,110,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,169,110,0.04) 0%, transparent 60%),
+      var(--black);
+  }
+  .hero-lines {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .hero-lines::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: 30%;
+    width: 1px; height: 200%;
+    background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.15), transparent);
+    transform: rotate(15deg);
+  }
+  .hero-lines::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: 65%;
+    width: 1px; height: 200%;
+    background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.08), transparent);
+    transform: rotate(15deg);
+  }
+  .hero-content {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 0 4vw;
+    animation: fadeUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0.85;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 9vw, 130px);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+    color: var(--white);
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+  .hero-sub {
+    font-size: clamp(13px, 1.5vw, 15px);
+    font-weight: 300;
+    color: var(--gray);
+    letter-spacing: 0.08em;
+    max-width: 400px;
+    margin: 0 auto 3.5rem;
+    line-height: 1.8;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: none;
+    border: 1px solid rgba(201,169,110,0.4);
+    color: var(--gold);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+  .hero-cta:hover {
+    background: rgba(201,169,110,0.1);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+  .hero-cta svg { transition: var(--transition); }
+  .hero-cta:hover svg { transform: translateX(4px); }
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: var(--gray);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .hero-scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+
+  /* ========== SECTION BASE ========== */
+  section { padding: 120px 4vw; }
+  .section-eyebrow {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0.85;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 72px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ========== ABOUT STRIP ========== */
+  #about {
+    background: var(--dark);
+    border-top: 1px solid rgba(201,169,110,0.08);
+    border-bottom: 1px solid rgba(201,169,110,0.08);
+  }
+  .about-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+  .about-text p {
+    color: var(--gray-light);
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 1.2rem;
+  }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .stat-item {
+    border-left: 1px solid rgba(201,169,110,0.3);
+    padding-left: 20px;
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  /* ========== MENU PAGE ========== */
+  #menu-page { min-height: 100vh; padding-top: 120px; }
+  .menu-header {
+    text-align: center;
+    padding: 40px 4vw 60px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .menu-header p {
+    color: var(--gray);
+    font-size: 15px;
+    line-height: 1.8;
+    margin-top: 1rem;
+  }
+
+  /* CATEGORY TABS */
+  .cat-tabs {
+    display: flex; justify-content: center;
+    gap: 0;
+    padding: 0 4vw;
+    margin-bottom: 80px;
+    position: relative;
+  }
+  .cat-tabs::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: rgba(201,169,110,0.15);
+  }
+  .cat-tab {
+    background: none; border: none;
+    color: var(--gray);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    cursor: pointer;
+    position: relative;
+    transition: var(--transition);
+  }
+  .cat-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; right: 50%;
+    height: 1px;
+    background: var(--gold);
+    transition: var(--transition);
+  }
+  .cat-tab:hover { color: var(--gold-light); }
+  .cat-tab.active { color: var(--gold); }
+  .cat-tab.active::after { left: 0; right: 0; }
+
+  /* MENU GRID */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4vw;
+  }
+
+  /* DISH CARD */
+  .dish-card {
+    background: var(--dark2);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+    aspect-ratio: unset;
+  }
+  .dish-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.3) 50%, transparent 100%);
+    z-index: 1;
+    transition: var(--transition);
+  }
+  .dish-card:hover { transform: scale(1.01); z-index: 2; }
+  .dish-card:hover::before {
+    background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.5) 60%, rgba(0,0,0,0.2) 100%);
+  }
+  .dish-img {
+    width: 100%; height: 280px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .dish-card:hover .dish-img { transform: scale(1.05); }
+  .dish-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 28px 24px 24px;
+    z-index: 2;
+    transform: translateY(0);
+    transition: var(--transition);
+  }
+  .dish-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .dish-desc {
+    font-size: 12px;
+    color: var(--gray-light);
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: var(--transition);
+  }
+  .dish-card:hover .dish-desc {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .dish-price {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--gold);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--gray);
+    grid-column: 1/-1;
+  }
+  .empty-state span {
+    font-family: var(--font-display);
+    font-size: 48px;
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.2;
+  }
+
+  /* ========== FOOTER ========== */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid rgba(201,169,110,0.1);
+    padding: 80px 4vw 40px;
+  }
+  .footer-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-brand img { height: 38px; margin-bottom: 1.5rem; filter: brightness(0.9); }
+  .footer-brand p {
+    color: var(--gray);
+    font-size: 13px; line-height: 1.8;
+    max-width: 280px;
+  }
+  .footer-col h4 {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0.85;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li {
+    margin-bottom: 10px;
+    color: var(--gray);
+    font-size: 13px;
+  }
+  .footer-col ul li a {
+    color: var(--gray);
+    text-decoration: none;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .footer-col ul li a:hover { color: var(--gold-light); }
+  .footer-bottom {
+    max-width: 1200px; margin: 0 auto;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom p {
+    color: rgba(136,136,136,0.5);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .footer-bottom .gold-line {
+    color: rgba(201,169,110,0.4);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+  }
+
+  /* ========== ADMIN PANEL ========== */
+  #admin-panel {
+    min-height: 100vh;
+    background: #0d0d0d;
+    display: none;
+  }
+  #admin-panel.active { display: block; }
+
+  /* ADMIN LOGIN */
+  .admin-login {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    background: 
+      radial-gradient(ellipse at 30% 50%, rgba(201,169,110,0.04) 0%, transparent 60%),
+      #0d0d0d;
+  }
+  .login-box {
+    width: 100%; max-width: 420px;
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.12);
+    padding: 52px 48px;
+    text-align: center;
+  }
+  .login-box .login-logo { height: 36px; margin-bottom: 2rem; }
+  .login-box h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .login-box .login-sub {
+    font-size: 12px;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+    margin-bottom: 2.5rem;
+  }
+  .form-group { margin-bottom: 1.2rem; text-align: left; }
+  .form-group label {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+  .form-group input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 300;
+    padding: 14px 16px;
+    outline: none;
+    transition: var(--transition);
+  }
+  .form-group input:focus {
+    border-color: rgba(201,169,110,0.4);
+    background: rgba(201,169,110,0.03);
+  }
+  .btn-primary {
+    width: 100%;
+    background: rgba(201,169,110,0.1);
+    border: 1px solid rgba(201,169,110,0.35);
+    color: var(--gold);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 8px;
+  }
+  .btn-primary:hover {
+    background: rgba(201,169,110,0.18);
+    border-color: var(--gold);
+  }
+  .login-error {
+    margin-top: 1rem;
+    color: #e05a5a;
+    font-size: 13px;
+    display: none;
+  }
+
+  /* ADMIN DASHBOARD */
+  .admin-layout {
+    display: grid; grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+  .admin-sidebar {
+    background: var(--dark);
+    border-right: 1px solid rgba(201,169,110,0.08);
+    padding: 0;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .admin-brand {
+    padding: 28px 24px;
+    border-bottom: 1px solid rgba(201,169,110,0.08);
+  }
+  .admin-brand img { height: 30px; }
+  .admin-brand p {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 6px;
+  }
+  .admin-nav { padding: 16px 0; flex: 1; }
+  .admin-nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 24px;
+    color: var(--gray);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: var(--transition);
+    border-left: 2px solid transparent;
+  }
+  .admin-nav-item:hover { color: var(--gold-light); background: rgba(201,169,110,0.04); }
+  .admin-nav-item.active {
+    color: var(--gold);
+    background: rgba(201,169,110,0.06);
+    border-left-color: var(--gold);
+  }
+  .admin-nav-item svg { opacity: 0.7; }
+  .admin-logout {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(201,169,110,0.08);
+  }
+  .btn-logout {
+    width: 100%;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.07);
+    color: var(--gray);
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-logout:hover { color: #e05a5a; border-color: rgba(224,90,90,0.3); }
+  .admin-main {
+    padding: 40px 48px;
+    overflow-y: auto;
+    background: #0d0d0d;
+  }
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+  .admin-page-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .admin-page-sub {
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 40px;
+  }
+
+  /* ADMIN CARDS */
+  .admin-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px; margin-bottom: 48px;
+  }
+  .admin-stat {
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.08);
+    padding: 24px;
+  }
+  .admin-stat-num {
+    font-family: var(--font-display);
+    font-size: 40px; font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .admin-stat-label {
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ADMIN TABLE */
+  .admin-table-wrap { overflow-x: auto; }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .admin-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .admin-table td {
+    padding: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--gray-light);
+    vertical-align: middle;
+  }
+  .admin-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .admin-table img { width: 48px; height: 48px; object-fit: cover; border-radius: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid;
+    border-radius: 2px;
+  }
+  .badge-gold { color: var(--gold); border-color: rgba(201,169,110,0.3); background: rgba(201,169,110,0.07); }
+  .action-btns { display: flex; gap: 8px; }
+  .btn-edit, .btn-del {
+    background: none;
+    border: 1px solid;
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-edit { color: var(--gold-light); border-color: rgba(201,169,110,0.2); }
+  .btn-edit:hover { background: rgba(201,169,110,0.08); border-color: rgba(201,169,110,0.5); }
+  .btn-del { color: #e05a5a; border-color: rgba(224,90,90,0.2); }
+  .btn-del:hover { background: rgba(224,90,90,0.08); border-color: rgba(224,90,90,0.5); }
+  .btn-add {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,169,110,0.08);
+    border: 1px solid rgba(201,169,110,0.25);
+    color: var(--gold);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 28px;
+  }
+  .btn-add:hover { background: rgba(201,169,110,0.14); border-color: var(--gold); }
+
+  /* ADMIN FORM */
+  .admin-form {
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.08);
+    padding: 36px 40px;
+    max-width: 620px;
+    margin-bottom: 32px;
+    display: none;
+  }
+  .admin-form.visible { display: block; }
+  .admin-form h3 {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 300;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .admin-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .admin-form select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 300;
+    padding: 14px 16px;
+    outline: none;
+    transition: var(--transition);
+    appearance: none;
+  }
+  .admin-form select:focus { border-color: rgba(201,169,110,0.4); }
+  .admin-form select option { background: var(--dark2); }
+  .admin-form textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 300;
+    padding: 14px 16px;
+    outline: none;
+    transition: var(--transition);
+    resize: vertical;
+    min-height: 80px;
+  }
+  .admin-form textarea:focus { border-color: rgba(201,169,110,0.4); }
+  .form-btns { display: flex; gap: 12px; margin-top: 24px; }
+  .btn-save {
+    background: rgba(201,169,110,0.12);
+    border: 1px solid rgba(201,169,110,0.35);
+    color: var(--gold);
+    font-family: var(--font-body);
+    font-size: 12px; font-weight: 400;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 13px 28px; cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-save:hover { background: rgba(201,169,110,0.2); }
+  .btn-cancel {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--gray);
+    font-family: var(--font-body);
+    font-size: 12px; font-weight: 400;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 13px 24px; cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-cancel:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+
+  /* FILE UPLOAD */
+  .file-upload-wrap {
+    border: 1px dashed rgba(201,169,110,0.2);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+  .file-upload-wrap:hover { border-color: rgba(201,169,110,0.4); background: rgba(201,169,110,0.02); }
+  .file-upload-wrap input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+  .file-upload-wrap p { font-size: 12px; color: var(--gray); }
+  .file-upload-wrap .file-hint { font-size: 11px; color: rgba(201,169,110,0.5); margin-top: 4px; }
+  .file-preview {
+    width: 80px; height: 80px; object-fit: cover;
+    margin: 0 auto 12px; display: none;
+    border: 1px solid rgba(201,169,110,0.2);
+  }
+  .file-preview.visible { display: block; }
+
+  /* NOTIFICATIONS */
+  .notif {
+    position: fixed; top: 24px; right: 24px; z-index: 9999;
+    background: var(--dark3);
+    border: 1px solid rgba(201,169,110,0.2);
+    border-left: 3px solid var(--gold);
+    padding: 16px 24px;
+    font-size: 13px; color: var(--gold-light);
+    max-width: 320px;
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .notif.show { transform: translateX(0); }
+  .notif.error { border-left-color: #e05a5a; color: #f08080; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .fade-in {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid .footer-brand { grid-column: 1/-1; }
+    .admin-layout { grid-template-columns: 1fr; }
+    .admin-sidebar {
+      position: static; height: auto;
+      flex-direction: row; flex-wrap: wrap;
+      overflow: visible;
+    }
+    .admin-brand { flex: 0 0 100%; }
+    .admin-nav { display: flex; flex-wrap: wrap; padding: 8px; flex: 1; }
+    .admin-nav-item { padding: 8px 14px; font-size: 12px; border-left: none; border-bottom: 2px solid transparent; }
+    .admin-nav-item.active { border-left: none; border-bottom-color: var(--gold); }
+    .admin-logout { display: none; }
+    .admin-main { padding: 24px 20px; }
+    .admin-form { padding: 24px; }
+    .admin-form .form-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    nav { padding: 0 5vw; }
+    section { padding: 80px 5vw; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .about-stats { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .cat-tabs { overflow-x: auto; padding-bottom: 0; justify-content: flex-start; }
+    .cat-tabs::before { display: none; }
+    .cat-tab { white-space: nowrap; }
+    .menu-grid { grid-template-columns: 1fr; gap: 1px; padding: 0; }
+    .login-box { padding: 36px 24px; }
+    .admin-stats { grid-template-columns: 1fr 1fr; }
+    .hero-title { font-size: clamp(44px, 12vw, 80px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <img src="https://i.postimg.cc/4x3gphg9/IMG-7650-Photoroom.png" alt="Vertex" class="nav-logo" onclick="showPage('home')">
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" data-page="home" class="active" data-ru="Главная" data-uz="Bosh sahifa">Главная</a></li>
+    <li><a onclick="showPage('menu')" data-page="menu" data-ru="Меню" data-uz="Menyu">Меню</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+      <span class="lang-sep">·</span>
+      <button class="lang-btn" onclick="setLang('uz')">UZ</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobile()" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="showPage('home');toggleMobile()" data-ru="Главная" data-uz="Bosh sahifa">Главная</a>
+  <a onclick="showPage('menu');toggleMobile()" data-ru="Меню" data-uz="Menyu">Меню</a>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="home-page" class="page active">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow" data-ru="Ресторан высокой кухни" data-uz="Yuqori oshpazlik restorani">Ресторан высокой кухни</p>
+      <h1 class="hero-title">
+        <span data-ru="Высокое" data-uz="Baland">Высокое</span>
+        <em data-ru="Искусство" data-uz="San'at">Искусство</em>
+        <span data-ru="Вкуса" data-uz="Ta'm">Вкуса</span>
+      </h1>
+      <p class="hero-sub" data-ru="Каждое блюдо — это история. Каждый вечер — незабываемый опыт." data-uz="Har bir taom — bu hikoya. Har bir kech — unutilmas tajriba.">Каждое блюдо — это история. Каждый вечер — незабываемый опыт.</p>
+      <a class="hero-cta" onclick="showPage('menu')">
+        <span data-ru="Смотреть меню" data-uz="Menyuni ko'rish">Смотреть меню</span>
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-text fade-in">
+        <p class="section-eyebrow" data-ru="О ресторане" data-uz="Restoran haqida">О ресторане</p>
+        <h2 class="section-title" data-ru="Вершина гастрономии" data-uz="Gastronomiya cho'qqisi">Вершина<br>гастрономии</h2>
+        <p data-ru="Vertex — это место, где традиции встречаются с авангардом. Каждое блюдо создаётся с вниманием к деталям, используя лучшие локальные и международные ингредиенты." data-uz="Vertex — bu an'analar avangard bilan uchrashuvchi joy. Har bir taom mahalliy va xalqaro eng yaxshi ingredientlardan foydalanib, tafsilotlarga e'tibor bilan yaratiladi.">Vertex — это место, где традиции встречаются с авангардом. Каждое блюдо создаётся с вниманием к деталям, используя лучшие локальные и международные ингредиенты.</p>
+        <p data-ru="Наши шеф-повара вдохновляются сезонами и превращают простые продукты в произведения искусства на тарелке." data-uz="Bizning oshpazlarimiz fasllardan ilhom olib, oddiy mahsulotlarni lagan ustidagi san'at asarlariga aylantiradi.">Наши шеф-повара вдохновляются сезонами и превращают простые продукты в произведения искусства на тарелке.</p>
+      </div>
+      <div class="about-stats fade-in">
+        <div class="stat-item">
+          <div class="stat-num">7+</div>
+          <div class="stat-label" data-ru="Лет опыта" data-uz="Yillik tajriba">Лет опыта</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat-dishes">0</div>
+          <div class="stat-label" data-ru="Блюд в меню" data-uz="Menyudagi taomlar">Блюд в меню</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3</div>
+          <div class="stat-label" data-ru="Категории" data-uz="Kategoriyalar">Категории</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">★ 4.9</div>
+          <div class="stat-label" data-ru="Рейтинг" data-uz="Reyting">Рейтинг</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="https://i.postimg.cc/4x3gphg9/IMG-7650-Photoroom.png" alt="Vertex">
+        <p data-ru="Ресторан высокой кухни. Вершина гастрономического искусства в каждом блюде." data-uz="Yuqori oshpazlik restorani. Har bir taomda gastronomik san'atning cho'qqisi.">Ресторан высокой кухни. Вершина гастрономического искусства в каждом блюде.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-ru="Навигация" data-uz="Navigatsiya">Навигация</h4>
+        <ul>
+          <li><a onclick="showPage('home')" data-ru="Главная" data-uz="Bosh sahifa">Главная</a></li>
+          <li><a onclick="showPage('menu')" data-ru="Меню" data-uz="Menyu">Меню</a></li>
+          <li><a onclick="showPage('menu','napitki')" data-ru="Напитки" data-uz="Ichimliklar">Напитки</a></li>
+          <li><a onclick="showPage('menu','eda')" data-ru="Еда" data-uz="Taomlar">Еда</a></li>
+          <li><a onclick="showPage('menu','deserty')" data-ru="Десерты" data-uz="Desertlar">Десерты</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-ru="Контакты" data-uz="Bog'lanish">Контакты</h4>
+        <ul>
+          <li>+998 90 123 45 67</li>
+          <li>vertex@restaurant.uz</li>
+          <li data-ru="Ташкент, ул. Амира Темура, 1" data-uz="Toshkent, Amir Temur ko'chasi, 1">Ташкент, ул. Амира Темура, 1</li>
+          <li data-ru="Пн–Вс: 11:00 – 23:00" data-uz="Du–Ya: 11:00 – 23:00">Пн–Вс: 11:00 – 23:00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Vertex Restaurant. <span data-ru="Все права защищены." data-uz="Barcha huquqlar himoyalangan.">Все права защищены.</span></p>
+      <p class="gold-line" data-ru="Разработано с ♥ для гурманов" data-uz="Gurmanlar uchun ♥ bilan yaratilgan">Разработано с ♥ для гурманов</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ===== MENU PAGE ===== -->
+<div id="menu-page" class="page">
+  <div class="menu-header">
+    <p class="section-eyebrow" data-ru="Наш выбор" data-uz="Bizning tanlovimiz">Наш выбор</p>
+    <h1 class="section-title" data-ru="Меню" data-uz="Menyu">Меню</h1>
+    <p data-ru="Откройте для себя уникальные вкусы, созданные нашими шеф-поварами с особой тщательностью." data-uz="Oshpazlarimiz alohida e'tibor bilan yaratgan noyob ta'mlarni kashf eting.">Откройте для себя уникальные вкусы, созданные нашими шеф-поварами с особой тщательностью.</p>
+  </div>
+
+  <div class="cat-tabs" id="catTabs">
+    <!-- rendered by JS -->
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+    <!-- rendered by JS -->
+  </div>
+
+  <!-- FOOTER (menu page) -->
+  <footer style="margin-top: 80px;">
+    <div class="footer-bottom" style="border-top: none; padding-top: 0; max-width: 1400px;">
+      <p>© 2025 Vertex Restaurant</p>
+      <p class="gold-line" data-ru="Высокое искусство вкуса" data-uz="Ta'm yuqori san'ati">Высокое искусство вкуса</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="admin-panel">
+
+  <!-- LOGIN -->
+  <div class="admin-login" id="adminLogin">
+    <div class="login-box">
+      <img src="https://i.postimg.cc/4x3gphg9/IMG-7650-Photoroom.png" alt="Vertex" class="login-logo">
+      <h2 data-ru="Панель управления" data-uz="Boshqaruv paneli">Панель управления</h2>
+      <p class="login-sub" data-ru="Vertex Studio · Admin" data-uz="Vertex Studio · Admin">Vertex Studio · Admin</p>
+      <div class="form-group">
+        <label data-ru="Логин" data-uz="Login">Логин</label>
+        <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label data-ru="Пароль" data-uz="Parol">Пароль</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-primary" onclick="doLogin()" data-ru="Войти" data-uz="Kirish">Войти</button>
+      <p class="login-error" id="loginError" data-ru="Неверный логин или пароль" data-uz="Noto'g'ri login yoki parol">Неверный логин или пароль</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="admin-layout" id="adminDash" style="display:none;">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <img src="https://i.postimg.cc/4x3gphg9/IMG-7650-Photoroom.png" alt="Vertex">
+        <p>Admin Panel</p>
+      </div>
+      <nav class="admin-nav">
+        <div class="admin-nav-item active" onclick="adminNav('overview')">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span data-ru="Обзор" data-uz="Ko'rinish">Обзор</span>
+        </div>
+        <div class="admin-nav-item" onclick="adminNav('dishes')">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span data-ru="Блюда" data-uz="Taomlar">Блюда</span>
+        </div>
+        <div class="admin-nav-item" onclick="adminNav('categories')">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <span data-ru="Категории" data-uz="Kategoriyalar">Категории</span>
+        </div>
+      </nav>
+      <div class="admin-logout">
+        <button class="btn-logout" onclick="doLogout()">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span data-ru="Выйти" data-uz="Chiqish">Выйти</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+
+      <!-- OVERVIEW -->
+      <div class="admin-section active" id="sec-overview">
+        <p class="admin-page-title" data-ru="Обзор" data-uz="Ko'rinish">Обзор</p>
+        <p class="admin-page-sub" data-ru="Статистика ресторана Vertex" data-uz="Vertex restoran statistikasi">Статистика ресторана Vertex</p>
+        <div class="admin-stats" id="adminStats"></div>
+        <p style="font-size: 13px; color: var(--gray); margin-top: 24px;" data-ru="Используйте меню слева для управления контентом." data-uz="Kontent boshqaruvi uchun chap menyudan foydalaning.">Используйте меню слева для управления контентом.</p>
+      </div>
+
+      <!-- DISHES -->
+      <div class="admin-section" id="sec-dishes">
+        <p class="admin-page-title" data-ru="Блюда" data-uz="Taomlar">Блюда</p>
+        <p class="admin-page-sub" data-ru="Управление блюдами меню" data-uz="Menyu taomlarini boshqarish">Управление блюдами меню</p>
+
+        <button class="btn-add" onclick="toggleDishForm()">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
+          <span data-ru="Добавить блюдо" data-uz="Taom qo'shish">Добавить блюдо</span>
+        </button>
+
+        <div class="admin-form" id="dishForm">
+          <h3 id="dishFormTitle" data-ru="Новое блюдо" data-uz="Yangi taom">Новое блюдо</h3>
+          <input type="hidden" id="editDishId">
+          <div class="form-group">
+            <label data-ru="Категория" data-uz="Kategoriya">Категория</label>
+            <select id="dfCat"></select>
+          </div>
+          <div class="admin-form form-row" style="background:none;border:none;padding:0;margin-bottom:0;">
+            <div class="form-group">
+              <label data-ru="Название (RU)" data-uz="Nomi (RU)">Название (RU)</label>
+              <input type="text" id="dfNameRu" placeholder="Тартар из лосося">
+            </div>
+            <div class="form-group">
+              <label data-ru="Название (UZ)" data-uz="Nomi (UZ)">Название (UZ)</label>
+              <input type="text" id="dfNameUz" placeholder="Losos tartari">
+            </div>
+          </div>
+          <div class="admin-form form-row" style="background:none;border:none;padding:0;margin-bottom:0;">
+            <div class="form-group">
+              <label data-ru="Описание (RU)" data-uz="Tavsif (RU)">Описание (RU)</label>
+              <textarea id="dfDescRu" placeholder="Свежий лосось с авокадо..."></textarea>
+            </div>
+            <div class="form-group">
+              <label data-ru="Описание (UZ)" data-uz="Tavsif (UZ)">Описание (UZ)</label>
+              <textarea id="dfDescUz" placeholder="Toza losos avokado bilan..."></textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-ru="Цена (сум)" data-uz="Narx (so'm)">Цена (сум)</label>
+            <input type="number" id="dfPrice" placeholder="85000">
+          </div>
+          <div class="form-group">
+            <label data-ru="Изображение" data-uz="Rasm">Изображение</label>
+            <div class="file-upload-wrap" onclick="document.getElementById('dfImg').click()">
+              <img class="file-preview" id="imgPreview" src="" alt="">
+              <p data-ru="Нажмите или перетащите файл" data-uz="Bosing yoki faylni tashlang">Нажмите или перетащите файл</p>
+              <p class="file-hint">JPG, PNG, WEBP · Макс. 5MB</p>
+              <input type="file" id="dfImg" accept="image/*" onchange="previewImg(this)" style="display:none;">
+            </div>
+            <div class="form-group" style="margin-top:12px;">
+              <label data-ru="или введите URL изображения" data-uz="yoki rasm URL manzilini kiriting">или введите URL изображения</label>
+              <input type="text" id="dfImgUrl" placeholder="https://example.com/image.jpg" oninput="previewUrl(this)">
+            </div>
+          </div>
+          <div class="form-btns">
+            <button class="btn-save" onclick="saveDish()" data-ru="Сохранить" data-uz="Saqlash">Сохранить</button>
+            <button class="btn-cancel" onclick="cancelDishForm()" data-ru="Отмена" data-uz="Bekor qilish">Отмена</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="dishesTable">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th data-ru="Фото" data-uz="Rasm">Фото</th>
+                <th data-ru="Название" data-uz="Nomi">Название</th>
+                <th data-ru="Категория" data-uz="Kategoriya">Категория</th>
+                <th data-ru="Цена" data-uz="Narx">Цена</th>
+                <th data-ru="Действия" data-uz="Amallar">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="dishesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="admin-section" id="sec-categories">
+        <p class="admin-page-title" data-ru="Категории" data-uz="Kategoriyalar">Категории</p>
+        <p class="admin-page-sub" data-ru="Управление категориями меню" data-uz="Menyu kategoriyalarini boshqarish">Управление категориями меню</p>
+
+        <button class="btn-add" onclick="toggleCatForm()">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
+          <span data-ru="Добавить категорию" data-uz="Kategoriya qo'shish">Добавить категорию</span>
+        </button>
+
+        <div class="admin-form" id="catForm">
+          <h3 id="catFormTitle" data-ru="Новая категория" data-uz="Yangi kategoriya">Новая категория</h3>
+          <input type="hidden" id="editCatId">
+          <div class="admin-form form-row" style="background:none;border:none;padding:0;margin-bottom:0;">
+            <div class="form-group">
+              <label data-ru="Название (RU)" data-uz="Nomi (RU)">Название (RU)</label>
+              <input type="text" id="cfNameRu" placeholder="Напитки">
+            </div>
+            <div class="form-group">
+              <label data-ru="Название (UZ)" data-uz="Nomi (UZ)">Название (UZ)</label>
+              <input type="text" id="cfNameUz" placeholder="Ichimliklar">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>URL slug</label>
+            <input type="text" id="cfSlug" placeholder="napitki">
+          </div>
+          <div class="form-btns">
+            <button class="btn-save" onclick="saveCat()" data-ru="Сохранить" data-uz="Saqlash">Сохранить</button>
+            <button class="btn-cancel" onclick="cancelCatForm()" data-ru="Отмена" data-uz="Bekor qilish">Отмена</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="catsTable">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th data-ru="Название RU" data-uz="Nomi RU">Название RU</th>
+                <th data-ru="Название UZ" data-uz="Nomi UZ">Название UZ</th>
+                <th>Slug</th>
+                <th data-ru="Блюд" data-uz="Taomlar">Блюд</th>
+                <th data-ru="Действия" data-uz="Amallar">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="catsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'vertex2025';
+
+const DEFAULT_IMG = 'https://i.postimg.cc/KzMB9zn8/Frame-228-(1).png';
+
+let lang = localStorage.getItem('vxLang') || 'ru';
+let adminLoggedIn = sessionStorage.getItem('vxAdmin') === '1';
+let currentPage = 'home';
+let currentCategory = null;
+
+// STORAGE HELPERS
+function getData(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; }
+}
+function setData(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+// INITIAL DATA
+function initData() {
+  if (!localStorage.getItem('vxCats')) {
+    setData('vxCats', [
+      { id: 'napitki', nameRu: 'Напитки', nameUz: 'Ichimliklar', slug: 'napitki' },
+      { id: 'eda', nameRu: 'Еда', nameUz: 'Taomlar', slug: 'eda' },
+      { id: 'deserty', nameRu: 'Десерты', nameUz: 'Desertlar', slug: 'deserty' },
+    ]);
+  }
+  if (!localStorage.getItem('vxDishes')) {
+    setData('vxDishes', [
+      { id: 'd1', catId: 'napitki', nameRu: 'Матча Латте', nameUz: 'Matcha Latte', descRu: 'Нежный зелёный чай матча с молочной пенкой', descUz: 'Sutli ko\'pikli latif yashil matcha choy', price: 35000, img: DEFAULT_IMG },
+      { id: 'd2', catId: 'napitki', nameRu: 'Холодный Brew', nameUz: 'Sovuq Brew', descRu: 'Экстракция в холодной воде 18 часов', descUz: '18 soat sovuq suvda ekstraksiya', price: 42000, img: DEFAULT_IMG },
+      { id: 'd3', catId: 'napitki', nameRu: 'Лимонный тоник', nameUz: 'Limon tonik', descRu: 'Свежий лимон, имбирь, тоник', descUz: 'Yangi limon, zanjabil, tonik', price: 38000, img: DEFAULT_IMG },
+      { id: 'd4', catId: 'eda', nameRu: 'Тартар из лосося', nameUz: 'Losos tartari', descRu: 'Свежий норвежский лосось, авокадо, каперсы', descUz: 'Yangi norveg lososi, avokado, kapers', price: 145000, img: DEFAULT_IMG },
+      { id: 'd5', catId: 'eda', nameRu: 'Ризотто с трюфелем', nameUz: 'Trüfel rizotto', descRu: 'Карнароли, белый трюфель, пармезан 24 мес.', descUz: 'Carnaroli, oq trüfel, 24 oylik parmezan', price: 185000, img: DEFAULT_IMG },
+      { id: 'd6', catId: 'eda', nameRu: 'Томлёная говядина', nameUz: 'Qovurilgan mol go\'shti', descRu: 'Медленное приготовление 12 часов, соус демиглас', descUz: '12 soat sekin pishirish, demi-glace sous', price: 220000, img: DEFAULT_IMG },
+      { id: 'd7', catId: 'deserty', nameRu: 'Шоколадный фондан', nameUz: 'Shokolad fondan', descRu: 'Бельгийский шоколад 72%, малиновый соус', descUz: '72% Belgiya shokoladi, malina sousi', price: 75000, img: DEFAULT_IMG },
+      { id: 'd8', catId: 'deserty', nameRu: 'Панна-котта', nameUz: 'Panna cotta', descRu: 'Ванильные сливки, карамельный соус', descUz: 'Vanil qaymoq, karamel sousi', price: 65000, img: DEFAULT_IMG },
+      { id: 'd9', catId: 'deserty', nameRu: 'Тирамису', nameUz: 'Tiramisu', descRu: 'Классический рецепт, маскарпоне, эспрессо', descUz: 'Klassik resept, maskarpone, espresso', price: 72000, img: DEFAULT_IMG },
+    ]);
+  }
+}
+initData();
+
+// ===================== ROUTING =====================
+function handleRoute() {
+  const path = location.hash.replace('#','') || '/';
+  
+  // Admin
+  if (path === '/Vertex Studio/Adminpanel' || path.startsWith('/Vertex%20Studio/Adminpanel')) {
+    showAdmin();
+    return;
+  }
+
+  // Menu categories
+  const cats = getData('vxCats', []);
+  const cat = cats.find(c => '/' + c.slug === path || path === '/' + c.slug);
+  if (cat) {
+    showPage('menu', cat.id, false);
+    return;
+  }
+
+  if (path === '/menu') { showPage('menu', null, false); return; }
+  showPage('home', null, false);
+}
+
+window.addEventListener('hashchange', handleRoute);
+window.addEventListener('DOMContentLoaded', () => {
+  handleRoute();
+  applyLang();
+  setupScrollEffects();
+  updateStatCount();
+});
+
+function showPage(page, catId, updateHash = true) {
+  // Hide admin
+  document.getElementById('admin-panel').classList.remove('active');
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('navbar').style.display = 'flex';
+
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+  if (page === 'menu') {
+    document.getElementById('menu-page').classList.add('active');
+    currentPage = 'menu';
+    currentCategory = catId;
+    renderMenu(catId);
+    if (updateHash) {
+      const cats = getData('vxCats', []);
+      if (catId) {
+        const cat = cats.find(c => c.id === catId);
+        location.hash = cat ? '/' + cat.slug : '/menu';
+      } else {
+        const firstCat = cats[0];
+        if (firstCat) {
+          currentCategory = firstCat.id;
+          location.hash = '/' + firstCat.slug;
+        } else {
+          location.hash = '/menu';
+        }
+      }
+    }
+  } else {
+    document.getElementById('home-page').classList.add('active');
+    currentPage = 'home';
+    if (updateHash) location.hash = '/';
+  }
+
+  // Nav active state
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showAdmin() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('navbar').style.display = 'none';
+  const panel = document.getElementById('admin-panel');
+  panel.style.display = 'block';
+  panel.classList.add('active');
+
+  if (adminLoggedIn) {
+    showDash();
+  } else {
+    document.getElementById('adminLogin').style.display = 'flex';
+    document.getElementById('adminDash').style.display = 'none';
+  }
+  applyLang();
+}
+
+// ===================== LANGUAGE =====================
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('vxLang', l);
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase() === l);
+  });
+  applyLang();
+  renderMenu(currentCategory);
+  renderAdminTables();
+}
+
+function applyLang() {
+  document.querySelectorAll('[data-ru]').forEach(el => {
+    const txt = el.getAttribute('data-' + lang);
+    if (txt) el.textContent = txt;
+  });
+}
+
+function t(obj, field) {
+  return obj[field + lang.charAt(0).toUpperCase() + lang.slice(1)] || obj[field + 'Ru'] || '';
+}
+
+// ===================== MENU =====================
+function renderMenu(catId) {
+  const cats = getData('vxCats', []);
+  const dishes = getData('vxDishes', []);
+
+  // Active category
+  if (!catId && cats.length) catId = cats[0].id;
+  currentCategory = catId;
+
+  // Render tabs
+  const tabsEl = document.getElementById('catTabs');
+  tabsEl.innerHTML = cats.map(cat => `
+    <button class="cat-tab ${cat.id === catId ? 'active' : ''}"
+      onclick="switchCat('${cat.id}')">
+      ${lang === 'uz' ? cat.nameUz : cat.nameRu}
+    </button>
+  `).join('');
+
+  // Render dishes
+  const grid = document.getElementById('menuGrid');
+  const filtered = catId ? dishes.filter(d => d.catId === catId) : dishes;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <span>✦</span>
+      <p>${lang === 'uz' ? 'Bu kategoriyada taomlar yo\'q' : 'В этой категории пока нет блюд'}</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(d => `
+    <div class="dish-card fade-in">
+      <img class="dish-img" src="${d.img || DEFAULT_IMG}" alt="${t(d,'name')}" loading="lazy" onerror="this.src='${DEFAULT_IMG}'">
+      <div class="dish-info">
+        <h3 class="dish-name">${t(d,'name')}</h3>
+        <p class="dish-desc">${t(d,'desc')}</p>
+        <p class="dish-price">${Number(d.price).toLocaleString('ru-RU')} ${lang === 'uz' ? "so'm" : 'сум'}</p>
+      </div>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('.fade-in').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), i * 60);
+    });
+  }, 50);
+}
+
+function switchCat(catId) {
+  currentCategory = catId;
+  const cats = getData('vxCats', []);
+  const cat = cats.find(c => c.id === catId);
+  if (cat) location.hash = '/' + cat.slug;
+  renderMenu(catId);
+}
+
+function updateStatCount() {
+  const dishes = getData('vxDishes', []);
+  const el = document.getElementById('stat-dishes');
+  if (el) {
+    let count = 0;
+    const timer = setInterval(() => {
+      count += Math.ceil(dishes.length / 20);
+      if (count >= dishes.length) { count = dishes.length; clearInterval(timer); }
+      el.textContent = count + '+';
+    }, 60);
+  }
+}
+
+// ===================== SCROLL FX =====================
+function setupScrollEffects() {
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+}
+
+// ===================== MOBILE MENU =====================
+function toggleMobile() {
+  const ham = document.getElementById('hamburger');
+  const menu = document.getElementById('mobileMenu');
+  ham.classList.toggle('open');
+  menu.classList.toggle('open');
+}
+
+// ===================== ADMIN LOGIN =====================
+function doLogin() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    adminLoggedIn = true;
+    sessionStorage.setItem('vxAdmin', '1');
+    document.getElementById('adminLogin').style.display = 'none';
+    showDash();
+  } else {
+    const err = document.getElementById('loginError');
+    err.style.display = 'block';
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  adminLoggedIn = false;
+  sessionStorage.removeItem('vxAdmin');
+  document.getElementById('adminDash').style.display = 'none';
+  document.getElementById('adminLogin').style.display = 'flex';
+}
+
+function showDash() {
+  document.getElementById('adminLogin').style.display = 'none';
+  document.getElementById('adminDash').style.display = 'grid';
+  renderAdminTables();
+  updateAdminStats();
+  applyLang();
+}
+
+// ===================== ADMIN NAV =====================
+function adminNav(section) {
+  document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + section).classList.add('active');
+}
+
+// ===================== ADMIN STATS =====================
+function updateAdminStats() {
+  const cats = getData('vxCats', []);
+  const dishes = getData('vxDishes', []);
+  const statsEl = document.getElementById('adminStats');
+  const labels = lang === 'uz'
+    ? ['Kategoriyalar', 'Taomlar', 'Ichimliklar', 'Desertlar']
+    : ['Категории', 'Блюд', 'Напитков', 'Десертов'];
+  const vals = [
+    cats.length,
+    dishes.length,
+    dishes.filter(d => d.catId === 'napitki').length,
+    dishes.filter(d => d.catId === 'deserty').length,
+  ];
+  statsEl.innerHTML = vals.map((v, i) => `
+    <div class="admin-stat">
+      <div class="admin-stat-num">${v}</div>
+      <div class="admin-stat-label">${labels[i]}</div>
+    </div>
+  `).join('');
+}
+
+// ===================== ADMIN DISHES =====================
+let editingDishId = null;
+
+function toggleDishForm(visible = true) {
+  const form = document.getElementById('dishForm');
+  const showing = form.classList.contains('visible');
+  if (!visible || showing) {
+    form.classList.remove('visible');
+    cancelDishForm();
+  } else {
+    form.classList.add('visible');
+    populateCatSelect();
+  }
+}
+
+function cancelDishForm() {
+  document.getElementById('dishForm').classList.remove('visible');
+  editingDishId = null;
+  document.getElementById('editDishId').value = '';
+  ['dfNameRu','dfNameUz','dfDescRu','dfDescUz','dfPrice','dfImgUrl'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  const prev = document.getElementById('imgPreview');
+  prev.classList.remove('visible'); prev.src = '';
+  document.getElementById('dishFormTitle').textContent = lang === 'uz' ? 'Yangi taom' : 'Новое блюдо';
+}
+
+function populateCatSelect() {
+  const cats = getData('vxCats', []);
+  const sel = document.getElementById('dfCat');
+  sel.innerHTML = cats.map(c => `<option value="${c.id}">${lang==='uz'?c.nameUz:c.nameRu}</option>`).join('');
+}
+
+function previewImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const prev = document.getElementById('imgPreview');
+    prev.src = e.target.result;
+    prev.classList.add('visible');
+    document.getElementById('dfImgUrl').value = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewUrl(input) {
+  const url = input.value.trim();
+  if (!url) return;
+  const prev = document.getElementById('imgPreview');
+  prev.src = url;
+  prev.classList.add('visible');
+}
+
+function saveDish() {
+  const catId = document.getElementById('dfCat').value;
+  const nameRu = document.getElementById('dfNameRu').value.trim();
+  const nameUz = document.getElementById('dfNameUz').value.trim();
+  const descRu = document.getElementById('dfDescRu').value.trim();
+  const descUz = document.getElementById('dfDescUz').value.trim();
+  const price = parseInt(document.getElementById('dfPrice').value) || 0;
+  const imgUrl = document.getElementById('dfImgUrl').value.trim();
+  const imgPrev = document.getElementById('imgPreview').src;
+
+  if (!nameRu || !price) {
+    showNotif(lang === 'uz' ? 'Nom va narxni kiriting' : 'Заполните название и цену', true);
+    return;
+  }
+
+  let img = imgUrl || (imgPrev && !imgPrev.includes('data:') ? imgPrev : '') || DEFAULT_IMG;
+  if (imgPrev && imgPrev.startsWith('data:')) img = imgPrev;
+
+  const dishes = getData('vxDishes', []);
+  const eid = document.getElementById('editDishId').value;
+
+  if (eid) {
+    const idx = dishes.findIndex(d => d.id === eid);
+    if (idx > -1) dishes[idx] = { ...dishes[idx], catId, nameRu, nameUz, descRu, descUz, price, img };
+  } else {
+    dishes.push({ id: 'd' + Date.now(), catId, nameRu, nameUz, descRu, descUz, price, img });
+  }
+
+  setData('vxDishes', dishes);
+  cancelDishForm();
+  renderAdminTables();
+  updateAdminStats();
+  updateStatCount();
+  showNotif(lang === 'uz' ? 'Taom saqlandi' : 'Блюдо сохранено');
+}
+
+function editDish(id) {
+  const dishes = getData('vxDishes', []);
+  const d = dishes.find(x => x.id === id);
+  if (!d) return;
+
+  toggleDishForm(true);
+  populateCatSelect();
+  document.getElementById('editDishId').value = id;
+  document.getElementById('dfCat').value = d.catId;
+  document.getElementById('dfNameRu').value = d.nameRu;
+  document.getElementById('dfNameUz').value = d.nameUz || '';
+  document.getElementById('dfDescRu').value = d.descRu || '';
+  document.getElementById('dfDescUz').value = d.descUz || '';
+  document.getElementById('dfPrice').value = d.price;
+  document.getElementById('dfImgUrl').value = d.img && !d.img.startsWith('data:') ? d.img : '';
+  const prev = document.getElementById('imgPreview');
+  prev.src = d.img || DEFAULT_IMG;
+  prev.classList.add('visible');
+  document.getElementById('dishFormTitle').textContent = lang === 'uz' ? 'Taomni tahrirlash' : 'Редактировать блюдо';
+}
+
+function deleteDish(id) {
+  if (!confirm(lang === 'uz' ? 'Taomni o\'chirish?' : 'Удалить блюдо?')) return;
+  const dishes = getData('vxDishes', []).filter(d => d.id !== id);
+  setData('vxDishes', dishes);
+  renderAdminTables();
+  updateAdminStats();
+  updateStatCount();
+  showNotif(lang === 'uz' ? 'Taom o\'chirildi' : 'Блюдо удалено');
+}
+
+// ===================== ADMIN CATEGORIES =====================
+function toggleCatForm(visible = true) {
+  const form = document.getElementById('catForm');
+  const showing = form.classList.contains('visible');
+  if (!visible || showing) { form.classList.remove('visible'); cancelCatForm(); }
+  else form.classList.add('visible');
+}
+
+function cancelCatForm() {
+  document.getElementById('catForm').classList.remove('visible');
+  document.getElementById('editCatId').value = '';
+  ['cfNameRu','cfNameUz','cfSlug'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('catFormTitle').textContent = lang === 'uz' ? 'Yangi kategoriya' : 'Новая категория';
+}
+
+function saveCat() {
+  const nameRu = document.getElementById('cfNameRu').value.trim();
+  const nameUz = document.getElementById('cfNameUz').value.trim();
+  let slug = document.getElementById('cfSlug').value.trim().toLowerCase().replace(/\s+/g,'-');
+  if (!nameRu || !slug) {
+    showNotif(lang === 'uz' ? 'Nom va slug kiriting' : 'Заполните название и slug', true);
+    return;
+  }
+  const cats = getData('vxCats', []);
+  const eid = document.getElementById('editCatId').value;
+  if (eid) {
+    const idx = cats.findIndex(c => c.id === eid);
+    if (idx > -1) cats[idx] = { ...cats[idx], nameRu, nameUz, slug };
+  } else {
+    if (cats.find(c => c.slug === slug)) {
+      showNotif(lang === 'uz' ? 'Bu slug allaqachon bor' : 'Такой slug уже существует', true);
+      return;
+    }
+    cats.push({ id: slug, nameRu, nameUz, slug });
+  }
+  setData('vxCats', cats);
+  cancelCatForm();
+  renderAdminTables();
+  updateAdminStats();
+  showNotif(lang === 'uz' ? 'Kategoriya saqlandi' : 'Категория сохранена');
+}
+
+function editCat(id) {
+  const cats = getData('vxCats', []);
+  const c = cats.find(x => x.id === id);
+  if (!c) return;
+  toggleCatForm(true);
+  document.getElementById('editCatId').value = id;
+  document.getElementById('cfNameRu').value = c.nameRu;
+  document.getElementById('cfNameUz').value = c.nameUz || '';
+  document.getElementById('cfSlug').value = c.slug;
+  document.getElementById('catFormTitle').textContent = lang === 'uz' ? 'Kategoriyani tahrirlash' : 'Редактировать категорию';
+}
+
+function deleteCat(id) {
+  const dishes = getData('vxDishes', []);
+  const count = dishes.filter(d => d.catId === id).length;
+  const msg = lang === 'uz'
+    ? `Bu kategoriyada ${count} ta taom bor. O'chirish?`
+    : `В этой категории ${count} блюд. Удалить?`;
+  if (!confirm(msg)) return;
+  const cats = getData('vxCats', []).filter(c => c.id !== id);
+  setData('vxCats', cats);
+  setData('vxDishes', dishes.filter(d => d.catId !== id));
+  renderAdminTables();
+  updateAdminStats();
+  showNotif(lang === 'uz' ? 'Kategoriya o\'chirildi' : 'Категория удалена');
+}
+
+function renderAdminTables() {
+  renderDishesTable();
+  renderCatsTable();
+  populateCatSelect();
+}
+
+function renderDishesTable() {
+  const dishes = getData('vxDishes', []);
+  const cats = getData('vxCats', []);
+  const tbody = document.getElementById('dishesTbody');
+  if (!tbody) return;
+  tbody.innerHTML = dishes.map((d, i) => {
+    const cat = cats.find(c => c.id === d.catId);
+    const catName = cat ? (lang === 'uz' ? cat.nameUz : cat.nameRu) : d.catId;
+    return `
+      <tr>
+        <td style="color:var(--gray)">${i+1}</td>
+        <td><img src="${d.img || DEFAULT_IMG}" alt="" onerror="this.src='${DEFAULT_IMG}'"></td>
+        <td style="color:var(--white)">${lang==='uz'?d.nameUz||d.nameRu:d.nameRu}</td>
+        <td><span class="badge badge-gold">${catName}</span></td>
+        <td>${Number(d.price).toLocaleString('ru-RU')} ${lang==='uz'?"so'm":'сум'}</td>
+        <td>
+          <div class="action-btns">
+            <button class="btn-edit" onclick="editDish('${d.id}')">${lang==='uz'?'Tahrirlash':'Изменить'}</button>
+            <button class="btn-del" onclick="deleteDish('${d.id}')">${lang==='uz'?'O\'chirish':'Удалить'}</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--gray);padding:32px">${lang==='uz'?'Taomlar yo\'q':'Блюд нет'}</td></tr>`;
+}
+
+function renderCatsTable() {
+  const cats = getData('vxCats', []);
+  const dishes = getData('vxDishes', []);
+  const tbody = document.getElementById('catsTbody');
+  if (!tbody) return;
+  tbody.innerHTML = cats.map((c, i) => {
+    const count = dishes.filter(d => d.catId === c.id).length;
+    return `
+      <tr>
+        <td style="color:var(--gray)">${i+1}</td>
+        <td style="color:var(--white)">${c.nameRu}</td>
+        <td>${c.nameUz || '—'}</td>
+        <td style="color:var(--gold-light);font-family:monospace;font-size:12px">/${c.slug}</td>
+        <td>${count}</td>
+        <td>
+          <div class="action-btns">
+            <button class="btn-edit" onclick="editCat('${c.id}')">${lang==='uz'?'Tahrirlash':'Изменить'}</button>
+            <button class="btn-del" onclick="deleteCat('${c.id}')">${lang==='uz'?'O\'chirish':'Удалить'}</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--gray);padding:32px">${lang==='uz'?'Kategoriyalar yo\'q':'Категорий нет'}</td></tr>`;
+}
+
+// ===================== NOTIFICATION =====================
+function showNotif(msg, isError = false) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = 'notif' + (isError ? ' error' : '');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ===================== INIT =====================
+setLang(lang);
+</script>
+</body>
+</html>
